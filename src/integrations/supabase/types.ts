@@ -14,7 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          city_origin: string | null
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          university: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          city_origin?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          university?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          city_origin?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          university?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      republics: {
+        Row: {
+          address: string
+          amenities: string[] | null
+          city: string
+          created_at: string
+          description: string | null
+          gender_preference: string | null
+          id: string
+          is_active: boolean
+          name: string
+          neighborhood: string | null
+          owner_id: string
+          photos: string[] | null
+          rent_price: number
+          spots_available: number
+          state: string
+          total_spots: number
+          university_nearby: string | null
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          amenities?: string[] | null
+          city: string
+          created_at?: string
+          description?: string | null
+          gender_preference?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          neighborhood?: string | null
+          owner_id: string
+          photos?: string[] | null
+          rent_price: number
+          spots_available?: number
+          state?: string
+          total_spots?: number
+          university_nearby?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          amenities?: string[] | null
+          city?: string
+          created_at?: string
+          description?: string | null
+          gender_preference?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          neighborhood?: string | null
+          owner_id?: string
+          photos?: string[] | null
+          rent_price?: number
+          spots_available?: number
+          state?: string
+          total_spots?: number
+          university_nearby?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
