@@ -16,6 +16,11 @@ export default function NovaRepublica() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
+  const getErrorMessage = (err: unknown): string => {
+    if (err instanceof Error) return err.message;
+    return 'Não foi possível cadastrar a república.';
+  };
+
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -62,8 +67,8 @@ export default function NovaRepublica() {
 
       toast({ title: 'República cadastrada!', description: 'Seu anúncio já está disponível.' });
       navigate('/republicas');
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: 'Erro', description: getErrorMessage(err), variant: 'destructive' });
     } finally {
       setLoading(false);
     }

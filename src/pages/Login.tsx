@@ -17,6 +17,11 @@ export default function Login() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const getErrorMessage = (err: unknown): string => {
+    if (err instanceof Error) return err.message;
+    return 'Não foi possível concluir a operação.';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -41,10 +46,10 @@ export default function Login() {
         if (error) throw error;
         navigate('/');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Erro',
-        description: err.message,
+        description: getErrorMessage(err),
         variant: 'destructive',
       });
     } finally {
