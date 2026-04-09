@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# Bem-Vindo ao projeto
 
-TODO: Document your project here
+Documentação do projeto abaixo
