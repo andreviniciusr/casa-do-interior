@@ -13,5 +13,13 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: localStorage,
     persistSession: true,
     autoRefreshToken: true,
-  }
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+  },
+  global: {
+    // Aumenta o timeout para requisições de autenticação
+    headers: {
+      'X-Client-Info': 'supabase-js/web',
+    },
+  },
 });

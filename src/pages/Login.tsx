@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Navbar } from '@/components/Navbar';
 import { useToast } from '@/hooks/use-toast';
-import { Home } from 'lucide-react';
+import { useAuthRetry } from '@/hooks/use-auth-retry';
+import { Home, Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -16,9 +17,28 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { signUpWithRetry, isRetrying } = useAuthRetry();
 
   const getErrorMessage = (err: unknown): string => {
-    if (err instanceof Error) return err.message;
+    if (err instanceof Error) {
+      const message = err.message.toLowerCase();
+      
+      // Mensagens personalizadas para erros comuns
+      if (message.includes('rate limit') || message.includes('too many')) {
+        return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+      }
+      if (message.includes('email') && message.includes('invalid')) {
+        return 'E-mail inválido. Verifique e tente novamente.';
+      }
+      if (message.includes('password')) {
+        return 'Senha deve ter no mínimo 6 caracteres.';
+      }
+      if (message.includes('already registered')) {
+        return 'Este e-mail já está cadastrado. Tente fazer login ou redefinir a senha.';
+      }
+      
+      return err.message;
+    }
     return 'Não foi possível concluir a operação.';
   };
 
@@ -28,28 +48,37 @@ export default function Login() {
 
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
+        // Usar retry automático para cadastro
+        const { data, error } = await signUpWithRetry({
           email,
           password,
-          options: {
-            data: { full_name: fullName },
-            emailRedirectTo: window.location.origin,
-          },
+          fullName,
         });
-        if (error) throw error;
+
+        if (error) {
+          throw new Error(error.message);
+        }
+
         toast({
           title: 'Conta criada!',
           description: 'Verifique seu e-mail para confirmar o cadastro.',
         });
+        
+        // Limpar formulário
+        setEmail('');
+        setPassword('');
+        setFullName('');
+        setIsSignUp(false);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         navigate('/');
       }
     } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err);
       toast({
         title: 'Erro',
-        description: getErrorMessage(err),
+        description: errorMsg,
         variant: 'destructive',
       });
     } finally {
@@ -110,8 +139,23 @@ export default function Login() {
                 placeholder="Mínimo 6 caracteres"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Carregando...' : isSignUp ? 'Criar Conta' : 'Entrar'}
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={loading || isRetrying}
+            >
+              {isRetrying ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Tentando novamente...
+                </>
+              ) : loading ? (
+                'Carregando...'
+              ) : isSignUp ? (
+                'Criar Conta'
+              ) : (
+                'Entrar'
+              )}
             </Button>
           </form>
 
